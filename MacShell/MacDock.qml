@@ -188,7 +188,7 @@ Scope {
     property bool glassLive: true
     readonly property bool glassRT: glassLive
     property real glassBlur: 5            // Liquid Glass backdrop blur radius, px (settings slider)
-    readonly property real dockBlurBoost: 8    // extra px of blur added on top of glassBlur for the Dock glass only
+    readonly property real dockBlurBoost: 4    // extra px of blur added on top of glassBlur for the Dock glass only
     property bool glassDebug: false       // settings.json only: draw the raw Liquid Glass backdrop texture
     property string wallpaperPath: ""    // optional override for the wallpaper the Liquid Glass refracts
     property real glassOpacity: 0.42     // 0 = fully clear; below the layerrule's ignore_alpha (0.2) the blur turns off
@@ -205,7 +205,7 @@ Scope {
     property bool showLabels: true       // hover tooltips
     property bool showIndicators: true   // dots under running apps
     property bool bounceOnLaunch: true
-    property bool showThumbs: true       // open windows get a live preview cell next to the Trash
+    property bool showThumbs: false       // open windows get a live preview cell next to the Trash
     property bool windowCapture: true    // live window capture for those previews (off: the cells show the app icon, nothing is captured). Liquid Glass is not affected
     property int hideDelay: 450          // ms before the dock hides after the pointer leaves
     readonly property var accentChoices: [

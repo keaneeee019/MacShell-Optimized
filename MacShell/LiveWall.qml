@@ -16,7 +16,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        active: lw.active
+        active: lw.active && !lw.paused   // tear down decoder when paused
         sourceComponent: Item {
             id: box
             readonly property bool run: !lw.paused

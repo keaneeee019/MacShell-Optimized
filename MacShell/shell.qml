@@ -238,7 +238,7 @@ ShellRoot {
         }
         // Fallback path (hyprctl, three processes per poll). Only used while the fast path below is not available.
         Timer {
-            interval: sharedHub.geoHot ? 90 : 250
+            interval: sharedHub.geoHot ? 60 : 1000   // slower idle poll, still responsive while moving
             repeat: true
             running: (sharedHub.barWantsGeo || sharedHub.dockWantsGeo) && !sharedHub.ipcOk
             triggeredOnStart: true
@@ -305,7 +305,7 @@ ShellRoot {
         }
         Timer {
             // fast (60 Hz) for 1.5 s after any window event, otherwise a relaxed 2.5 Hz check (idle CPU)
-            interval: sharedHub.geoHot ? 16 : 400
+            interval: sharedHub.geoHot ? 33 : 1000   // cap fast path ~30 Hz, 1 Hz when idle
             repeat: true
             running: (sharedHub.barWantsGeo || sharedHub.dockWantsGeo) && !sharedHub.ipcBroken
             triggeredOnStart: true
@@ -356,7 +356,7 @@ ShellRoot {
         }
 
         Timer {
-            interval: 4000        // was 15 s: a wallpaper change reaches the glass within a few seconds
+            interval: 30000        // throttled to 30 s for battery efficiency
             repeat: true
             running: sharedHub.barWantsWallpaper || sharedHub.dockWantsWallpaper || sharedHub.widgetsWantWallpaper
             onTriggered: sharedHub.refreshWallpaper()

@@ -1,0 +1,97 @@
+diff --git a/MacShell/LiveWall.qml b/MacShell/LiveWall.qml
+index 4369b1e..0b333bf 100644
+--- a/MacShell/LiveWall.qml
++++ b/MacShell/LiveWall.qml
+@@ -16,7 +16,7 @@ Item {
+ 
+     Loader {
+         anchors.fill: parent
+-        active: lw.active
++        active: lw.active && !lw.paused   // tear down decoder when paused
+         sourceComponent: Item {
+             id: box
+             readonly property bool run: !lw.paused
+diff --git a/MacShell/MacDock.qml b/MacShell/MacDock.qml
+index 7c9454c..ee0926e 100644
+--- a/MacShell/MacDock.qml
++++ b/MacShell/MacDock.qml
+@@ -188,7 +188,7 @@ Scope {
+     property bool glassLive: true
+     readonly property bool glassRT: glassLive
+     property real glassBlur: 5            // Liquid Glass backdrop blur radius, px (settings slider)
+-    readonly property real dockBlurBoost: 8    // extra px of blur added on top of glassBlur for the Dock glass only
++    readonly property real dockBlurBoost: 4    // extra px of blur added on top of glassBlur for the Dock glass only
+     property bool glassDebug: false       // settings.json only: draw the raw Liquid Glass backdrop texture
+     property string wallpaperPath: ""    // optional override for the wallpaper the Liquid Glass refracts
+     property real glassOpacity: 0.42     // 0 = fully clear; below the layerrule's ignore_alpha (0.2) the blur turns off
+@@ -205,7 +205,7 @@ Scope {
+     property bool showLabels: true       // hover tooltips
+     property bool showIndicators: true   // dots under running apps
+     property bool bounceOnLaunch: true
+-    property bool showThumbs: true       // open windows get a live preview cell next to the Trash
++    property bool showThumbs: false       // open windows get a live preview cell next to the Trash
+     property bool windowCapture: true    // live window capture for those previews (off: the cells show the app icon, nothing is captured). Liquid Glass is not affected
+     property int hideDelay: 450          // ms before the dock hides after the pointer leaves
+     readonly property var accentChoices: [
+diff --git a/MacShell/MacWidgets.qml b/MacShell/MacWidgets.qml
+index d535f3c..2191bbe 100644
+--- a/MacShell/MacWidgets.qml
++++ b/MacShell/MacWidgets.qml
+@@ -306,7 +306,7 @@ Scope {
+     onCityNameChanged: { scheduleSave(); refreshSoon(); }
+     onWidgetScaleChanged: { scheduleSave(); if (ready) rescaleTimer.restart(); }
+     // after the slider settles, snap every widget onto the new grid
+-    Timer { id: rescaleTimer; interval: 300; onTriggered: { root.normalizePositions(); root.recount(); root.scheduleSave(); } }
++    Timer { id: rescaleTimer; interval: 1000; onTriggered: { root.normalizePositions(); root.recount(); root.scheduleSave(); } }
+ 
+     function saveSettings() {
+         var list = [];
+@@ -353,7 +353,7 @@ Scope {
+         }
+         onLoadFailed: { root.ready = true; root.refresh(); }
+     }
+-    Timer { id: saveTimer; interval: 400; onTriggered: root.saveSettings() }
++    Timer { id: saveTimer; interval: 1000; onTriggered: root.saveSettings() }
+ 
+     // ───────────── music player (MPRIS) ─────────────
+     // the player that is playing, otherwise the first one (same rule as the Menu Bar's media widget)
+@@ -367,7 +367,7 @@ Scope {
+     }
+     // MPRIS does not announce the playback position; ask for it once a second while something plays and a Player widget exists
+     Timer {
+-        interval: root.lyricsWanted ? 250 : 1000        // quicker while lyrics are open, so lines change on time
++        interval: root.lyricsWanted ? 500 : 2000        // quicker while lyrics are open, so lines change on time
+         repeat: true
+         running: root.player !== null && root.player.isPlaying && root.count("player") > 0
+         onTriggered: { try { root.player.positionChanged(); } catch (err) { } }
+diff --git a/MacShell/shell.qml b/MacShell/shell.qml
+index 9bb2572..779a42a 100644
+--- a/MacShell/shell.qml
++++ b/MacShell/shell.qml
+@@ -238,7 +238,7 @@ ShellRoot {
+         }
+         // Fallback path (hyprctl, three processes per poll). Only used while the fast path below is not available.
+         Timer {
+-            interval: sharedHub.geoHot ? 90 : 250
++            interval: sharedHub.geoHot ? 60 : 1000   // slower idle poll, still responsive while moving
+             repeat: true
+             running: (sharedHub.barWantsGeo || sharedHub.dockWantsGeo) && !sharedHub.ipcOk
+             triggeredOnStart: true
+@@ -305,7 +305,7 @@ ShellRoot {
+         }
+         Timer {
+             // fast (60 Hz) for 1.5 s after any window event, otherwise a relaxed 2.5 Hz check (idle CPU)
+-            interval: sharedHub.geoHot ? 16 : 400
++            interval: sharedHub.geoHot ? 33 : 1000   // cap fast path ~30 Hz, 1 Hz when idle
+             repeat: true
+             running: (sharedHub.barWantsGeo || sharedHub.dockWantsGeo) && !sharedHub.ipcBroken
+             triggeredOnStart: true
+@@ -356,7 +356,7 @@ ShellRoot {
+         }
+ 
+         Timer {
+-            interval: 4000        // was 15 s: a wallpaper change reaches the glass within a few seconds
++            interval: 30000        // throttled to 30 s for battery efficiency
+             repeat: true
+             running: sharedHub.barWantsWallpaper || sharedHub.dockWantsWallpaper || sharedHub.widgetsWantWallpaper
+             onTriggered: sharedHub.refreshWallpaper()

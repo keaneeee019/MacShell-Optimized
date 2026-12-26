@@ -306,7 +306,7 @@ Scope {
     onCityNameChanged: { scheduleSave(); refreshSoon(); }
     onWidgetScaleChanged: { scheduleSave(); if (ready) rescaleTimer.restart(); }
     // after the slider settles, snap every widget onto the new grid
-    Timer { id: rescaleTimer; interval: 300; onTriggered: { root.normalizePositions(); root.recount(); root.scheduleSave(); } }
+    Timer { id: rescaleTimer; interval: 1000; onTriggered: { root.normalizePositions(); root.recount(); root.scheduleSave(); } }
 
     function saveSettings() {
         var list = [];
@@ -353,7 +353,7 @@ Scope {
         }
         onLoadFailed: { root.ready = true; root.refresh(); }
     }
-    Timer { id: saveTimer; interval: 400; onTriggered: root.saveSettings() }
+    Timer { id: saveTimer; interval: 1000; onTriggered: root.saveSettings() }
 
     // ───────────── music player (MPRIS) ─────────────
     // the player that is playing, otherwise the first one (same rule as the Menu Bar's media widget)
@@ -367,7 +367,7 @@ Scope {
     }
     // MPRIS does not announce the playback position; ask for it once a second while something plays and a Player widget exists
     Timer {
-        interval: root.lyricsWanted ? 250 : 1000        // quicker while lyrics are open, so lines change on time
+        interval: root.lyricsWanted ? 500 : 2000        // quicker while lyrics are open, so lines change on time
         repeat: true
         running: root.player !== null && root.player.isPlaying && root.count("player") > 0
         onTriggered: { try { root.player.positionChanged(); } catch (err) { } }
