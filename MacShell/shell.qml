@@ -163,7 +163,7 @@ ShellRoot {
         property bool geoHot: true
         property string lastActive: ""
         property string geoLast: ""
-        Timer { id: geoCool; interval: 1500; onTriggered: sharedHub.geoHot = false }
+        Timer { id: geoCool; interval: 5000; onTriggered: sharedHub.geoHot = false   # stop polling after 5s idle}
         Connections {
             target: Hyprland
             function onRawEvent(event) {
@@ -203,7 +203,7 @@ ShellRoot {
         property int tlTick: 0
         property var tlState: ({ ready: {}, last: 0, next: 0 })     // plain bookkeeping: mutated inside bindings WITHOUT notifying (no binding loop)
         Timer { id: tlYoung; onTriggered: { sharedHub.tlState.next = 0; sharedHub.tlTick++; } }
-        Timer { id: tlDebounce; interval: 120; onTriggered: { sharedHub.tlPrune(); sharedHub.tlSeed(); sharedHub.tlTick++; } }
+        Timer { id: tlDebounce; interval: 250;   # was 120ms: slower toplevel bookkeeping} onTriggered: { sharedHub.tlPrune(); sharedHub.tlSeed(); sharedHub.tlTick++; } }
         function tlArm() {
             var st = tlState, d = st.next - Date.now();
             tlYoung.interval = Math.max(10, d) + 15;
@@ -240,7 +240,7 @@ ShellRoot {
         Timer {
             interval: sharedHub.geoHot ? 60 : 1000   // slower idle poll, still responsive while moving
             repeat: true
-            running: (sharedHub.barWantsGeo || sharedHub.dockWantsGeo) && !sharedHub.ipcOk
+            running: sharedHub.geoHot && (sharedHub.barWantsGeo || sharedHub.dockWantsGeo) && !sharedHub.ipcOk   # poll only when something moved
             triggeredOnStart: true
             onTriggered: if (!geoProc.running) geoProc.running = true
         }
