@@ -206,7 +206,7 @@ Scope {
     property bool showIndicators: true   // dots under running apps
     property bool bounceOnLaunch: true
     property bool showThumbs: false       // open windows get a live preview cell next to the Trash
-    property bool windowCapture: root.showThumbs    // live window capture for those previews (off: the cells show the app icon, nothing is captured). Liquid Glass is not affected
+    property bool windowCapture: true    // live window capture for those previews (off: the cells show the app icon, nothing is captured). Liquid Glass is not affected
     property int hideDelay: 450          // ms before the dock hides after the pointer leaves
     readonly property var accentChoices: [
         { name: "Blue",     c: "#0a84ff" }, { name: "Purple", c: "#bf5af2" },
@@ -5660,15 +5660,6 @@ Scope {
                             readonly property real bn: eb * 1.5 * ds / 64.0
                             readonly property real margin: 72      // extra backdrop captured around the Dock (refraction + blur reach)
                             readonly property real padPx: root.dockGlassNew ? 30 : 10   // shader item padding (shadow room); dockglass.frag needs >= 30, the shared shader keeps its original 10
-                            property bool glassIdle: false    // set true after 2 s of no dock interaction; releases the live backdrop textures
-                            Timer {
-                                id: glassIdleT
-                                interval: 2000
-                                repeat: true
-                                running: true
-                                onTriggered: dg.glassIdle = true
-                            }
-                            Connections { target: ui; onMxChanged: { if (dg.glassIdle) { dg.glassIdle = false; } dg.glassIdleT.restart(); } }
 
                             // The backdrop is captured over a FIXED rectangle: the Dock at its widest (fully magnified), in 128 px steps, centred on the
                             // Dock. It used to follow dock.width, and the Dock gets wider and narrower with every pointer move while icons magnify, so
@@ -5686,7 +5677,7 @@ Scope {
                                 id: bsrc
                                 sourceItem: glassBackdrop.item
                                 hideSource: true
-                                live: !ui.tucked && !ui.menuOpen && !dg.glassIdle
+                                live: !ui.tucked && !ui.menuOpen
                                 visible: false
                                 sourceRect: Qt.rect(dg.capX, dg.capY, dg.capW, dg.capH)
                                 textureSize: Qt.size(Math.max(1, Math.round(dg.capW * dg.ds)), Math.max(1, Math.round(dg.capH * dg.ds)))
@@ -5706,7 +5697,7 @@ Scope {
                             ShaderEffectSource {
                                 id: bblur
                                 sourceItem: bblurFx
-                                live: !ui.tucked && !ui.menuOpen && !dg.glassIdle
+                                live: !ui.tucked && !ui.menuOpen
                                 visible: false
                             }
                             MultiEffect {
@@ -5724,7 +5715,7 @@ Scope {
                                 id: bblur2
                                 // the 2nd pass is a pure copy unless the blur radius exceeds one pass: skip it then (same pixels, one GPU pass less)
                                 sourceItem: dg.bn > 1.0 ? bblur2Fx : null
-                                live: !ui.tucked && !ui.menuOpen && !dg.glassIdle
+                                live: !ui.tucked && !ui.menuOpen
                                 visible: false
                             }
                             ShaderEffect {
